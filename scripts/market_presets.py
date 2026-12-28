@@ -38,7 +38,7 @@ import urllib.request
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import ths_fuyao as tf  # noqa: E402
 
-VERSION = "0.0.5"
+VERSION = "0.0.6"
 CN_TZ = timezone(timedelta(hours=8))
 API_BASE = os.environ.get("THS_API_BASE", "https://fuyao.aicubes.cn").rstrip("/")
 # Muse Secure Vault 凭据名与哨兵值（不是密钥本身）
@@ -257,12 +257,12 @@ def in_session(t: datetime) -> bool:
 
 
 def classify_slot(t: datetime) -> tuple[str, str | None]:
-    """先判关键节点（b），再判5分钟节点（c），保证重合时只发 b。"""
+    """先判关键节点（b），再判10分钟节点（c），保证重合时只发 b。"""
     hhmm = t.strftime("%H:%M")
     if hhmm in KEY_SLOTS:
         return "key", KEY_SLOTS[hhmm]
-    if in_session(t) and t.minute % 5 == 0:
-        return "five_min", "盘中5分钟"
+    if in_session(t) and t.minute % 10 == 0:
+        return "ten_min", "盘中10分钟"
     return "none", None
 
 
@@ -271,8 +271,10 @@ def all_slots() -> list[dict[str, str]]:
     for start, end in ((9 * 60 + 30, 11 * 60 + 30), (13 * 60, 15 * 60)):
         for m in range(start, end + 1, 5):
             hhmm = f"{m // 60:02d}:{m % 60:02d}"
-            typ = "key" if hhmm in KEY_SLOTS else "five_min"
-            out.append({"time": hhmm, "type": typ, "label": KEY_SLOTS.get(hhmm, "盘中5分钟")})
+            if hhmm not in KEY_SLOTS and m % 10 != 0:
+                continue
+            typ = "key" if hhmm in KEY_SLOTS else "ten_min"
+            out.append({"time": hhmm, "type": typ, "label": KEY_SLOTS.get(hhmm, "盘中10分钟")})
     return out
 
 
@@ -491,7 +493,7 @@ def build_market_report(data: dict[str, Any], slot_type: str, slot_label: str, a
     ls = data.get("limit_stats") or {}
     include_5pct = data.get("kind") == "key"
     lines: list[str] = []
-    title = "市场点评" if slot_type == "key" else "盘中5分钟简报"
+    title = "市场点评" if slot_type == "key" else "盘中10分钟简报"
     lines.append(f"# {title}｜{at.strftime('%Y-%m-%d %H:%M')} {slot_label}")
     lines.append("")
     lines.append(f"数据时间：{data.get('as_of')}")
@@ -530,7 +532,7 @@ def build_market_report(data: dict[str, Any], slot_type: str, slot_label: str, a
     if data.get("kind") == "key":
         lines.append("- 关键节点点评：结合指数方向、涨跌家数与涨停/跌停结构观察强弱延续性；以实际盘面为准。")
     else:
-        lines.append("- 5分钟快报：仅做盘中情绪跟踪，不替代关键节点点评。")
+        lines.append("- 10分钟快报：仅做盘中情绪跟踪，不替代关键节点点评。")
     lines.append("")
     return "\n".join(lines)
 
@@ -538,8 +540,8 @@ def build_market_report(data: dict[str, Any], slot_type: str, slot_label: str, a
 def build_market(kind: str, slot_type: str | None = None, slot_label: str | None = None, at: datetime | None = None) -> dict[str, Any]:
     at = at or now_cn()
     data = collect_market(kind, at)
-    st = slot_type or ("key" if kind == "key" else "five_min")
-    label = slot_label or ("关键节点" if kind == "key" else "盘中5分钟")
+    st = slot_type or ("key" if kind == "key" else "ten_min")
+    label = slot_label or ("关键节点" if kind == "key" else "盘中10分钟")
     report = build_market_report(data, st, label, at)
     return {"kind": kind, "at": at.strftime("%Y-%m-%d %H:%M:%S"), "data": data, "report": report}
 
@@ -628,7 +630,7 @@ def build_auction_report(data: dict[str, Any]) -> str:
 
 
 # ---------------------------------------------------------------------------
-# 定时入口：关键节点 b 与 5 分钟节点 c 互斥
+# 定时入口：关键节点 b 与 10 分钟节点 c 互斥
 # ---------------------------------------------------------------------------
 
 def run_slot(at_value: str | None = None) -> dict[str, Any]:
@@ -649,6 +651,7 @@ def run_slot(at_value: str | None = None) -> dict[str, Any]:
             "type": typ,
             "label": label,
             "key_node": typ == "key",
+            "suppressed_ten_min": typ == "key" and int(at.strftime("%M")) % 10 == 0,
             "suppressed_five_min": typ == "key",
         },
         "data": data,
@@ -689,7 +692,7 @@ def cmd_auction(args: argparse.Namespace) -> int:
 
 
 def cmd_schedule(_args: argparse.Namespace) -> int:
-    print("关键节点（b）优先，重合时不再发 5 分钟简报（c）：")
+    print("关键节点（b）优先，重合时不再发 10 分钟简报（c）：")
     for s in all_slots():
         mark = "B" if s["type"] == "key" else "c"
         print(f"  {s['time']}  [{mark}]  {s['label']}")
@@ -712,11 +715,11 @@ def cmd_monitor(args: argparse.Namespace) -> int:
         else:
             print(json.dumps({"should_send": False, "reason": res.get("reason"), "at": res.get("at")}, ensure_ascii=False))
         return 0
-    print(f"monitor start v{VERSION}（Ctrl+C 退出；每5分钟检查一次，b/c 互斥）", file=sys.stderr)
+    print(f"monitor start v{VERSION}（Ctrl+C 退出；每5分钟检查一次，10分钟简报，b/c 互斥）", file=sys.stderr)
     last_key = None
     while True:
         now = now_cn()
-        # 下一个 5 分钟边界后 2 秒
+        # 下一个 5 分钟边界后 2 秒（覆盖 09:45/13:15 关键节点）
         minute = (now.minute // 5 + 1) * 5
         nxt = now.replace(second=2, microsecond=0) + timedelta(minutes=minute - now.minute)
         sleep = max(1.0, (nxt - now).total_seconds())
@@ -739,7 +742,7 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--api-key", required=False, default="", help="已废弃：传入值忽略且不保存，密钥不明文存储")
 
     sub.add_parser("status", help="查看 API Key 配置状态")
-    p = sub.add_parser("schedule", help="查看关键节点/5分钟节点时间表")
+    p = sub.add_parser("schedule", help="查看关键节点/10分钟节点时间表")
 
     p = sub.add_parser("auction", help="集合竞价分析")
     p.add_argument("--date", help="YYYY-MM-DD，默认今天")
@@ -749,11 +752,11 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--kind", choices=["key", "five"], default="key")
     p.add_argument("--json", action="store_true")
 
-    p = sub.add_parser("run-slot", help="按时间判断当前该发关键节点点评还是5分钟简报")
+    p = sub.add_parser("run-slot", help="按时间判断当前该发关键节点点评还是10分钟简报")
     p.add_argument("--at", help="'YYYY-MM-DD HH:MM' 或 'HH:MM'，默认当前北京时间")
     p.add_argument("--json", action="store_true")
 
-    p = sub.add_parser("monitor", help="常驻监控：每5分钟在边界自动输出（b/c 互斥）")
+    p = sub.add_parser("monitor", help="常驻监控：每5分钟检查、10分钟简报边界自动输出（b/c 互斥）")
     p.add_argument("--once", action="store_true", help="只执行一次（默认）")
     p.add_argument("--loop", action="store_true", help="常驻循环，直到 Ctrl+C")
     p.add_argument("--json", action="store_true")
