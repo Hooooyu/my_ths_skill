@@ -1,9 +1,14 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""同花顺官方 API Key 配置 + 市场预设点评/简报。
+"""同花顺官方 API Key 校验 + 市场预设点评/简报。
 
-首次使用：
-    python market_presets.py setup --api-key <你的同花顺 API Key>
+源：https://github.com/Hooooyu/my_ths_skill（v0.0.5）。
+API Key 不明文存储：脚本不把密钥写入任何文件。取密钥顺序：
+1. Muse Secure Vault（connector custom.ths-fuyao，经 surrogate 注入，
+   脚本不接触明文）；
+2. 环境变量 THS_API_KEY（由使用者通过自己的密钥管理/安全注入方式设置，
+   不要写进仓库、脚本或 shell 历史）。
+setup 只校验密钥可用，绝不保存；--api-key 参数已废弃，传入值会被忽略。
 
 预设功能：
     python market_presets.py auction [--date YYYY-MM-DD]
@@ -27,13 +32,19 @@ from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
 from urllib.parse import urlencode
+import urllib.error
+import urllib.request
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import ths_fuyao as tf  # noqa: E402
 
-VERSION = "0.0.4"
+VERSION = "0.0.5"
 CN_TZ = timezone(timedelta(hours=8))
 API_BASE = os.environ.get("THS_API_BASE", "https://fuyao.aicubes.cn").rstrip("/")
+# Muse Secure Vault 凭据名与哨兵值（不是密钥本身）
+VAULT_CREDENTIAL = "custom.ths-fuyao"
+VAULT_HOST = "fuyao.aicubes.cn"
+VAULT_SENTINEL = "__muse_secure_vault__"
 
 
 class SetupRequired(Exception):
@@ -45,16 +56,8 @@ class ApiError(Exception):
 
 
 # ---------------------------------------------------------------------------
-# 配置：首次使用要求 API Key
+# API Key：不明文存储（Secure Vault 或环境变量注入）
 # ---------------------------------------------------------------------------
-
-def config_dir() -> Path:
-    return Path(os.environ.get("THS_FUYAO_HOME") or (Path.home() / ".ths-fuyao"))
-
-
-def config_path() -> Path:
-    return config_dir() / "config.json"
-
 
 def mask_key(key: str) -> str:
     if len(key) <= 8:
@@ -62,27 +65,42 @@ def mask_key(key: str) -> str:
     return key[:4] + "..." + key[-4:]
 
 
-def load_config() -> dict[str, Any]:
-    p = config_path()
-    if p.exists():
-        try:
-            return json.loads(p.read_text(encoding="utf-8"))
-        except Exception:
-            return {}
-    return {}
+def _vault_available() -> bool:
+    """Muse Secure Vault 里是否已有 custom.ths-fuyao 凭据（只查 surrogate，不接触明文）。"""
+    try:
+        sys.path.insert(0, "/opt/muse/skills/custom-connector-setup/bin")
+        from dynamic_credentials import dynamic_credential_entry
+
+        dynamic_credential_entry(VAULT_CREDENTIAL)
+        return True
+    except Exception:
+        return False
+
+
+def api_key_source() -> str:
+    """密钥来源：secure-vault / env / ''（不返回密钥本身）。"""
+    if _vault_available():
+        return "secure-vault"
+    if os.environ.get("THS_API_KEY", "").strip():
+        return "env"
+    return ""
 
 
 def get_api_key(required: bool = True) -> str:
-    key = (os.environ.get("THS_API_KEY") or "").strip()
-    if not key:
-        key = str(load_config().get("api_key") or "").strip()
-    if not key and required:
+    # 优先 Secure Vault（脚本不接触明文）；其次环境变量注入。
+    # 不读取任何明文配置文件，旧版 ~/.ths-fuyao/config.json 已停用。
+    if _vault_available():
+        return VAULT_SENTINEL
+    env_key = os.environ.get("THS_API_KEY", "").strip()
+    if env_key:
+        return env_key
+    if required:
         raise SetupRequired(
-            "尚未配置同花顺 API Key。首次安装请先运行：\n"
-            "  python scripts/market_presets.py setup --api-key <你的API Key>\n"
-            "API Key 可在 https://fuyao.aicubes.cn/admin/ 管理。"
+            "未找到同花顺 API Key。密钥不明文存储：请通过 Muse Secure Vault "
+            "安全连接流程接入（connector custom.ths-fuyao），或由密钥管理工具"
+            "注入环境变量 THS_API_KEY。不要在聊天里粘贴密钥，不要写入文件。"
         )
-    return key
+    return ""
 
 
 def official_get(path: str, params: dict[str, Any] | None = None, api_key: str | None = None) -> dict[str, Any]:
@@ -92,16 +110,35 @@ def official_get(path: str, params: dict[str, Any] | None = None, api_key: str |
         clean = {k: v for k, v in params.items() if v is not None and v != ""}
         if clean:
             url += "?" + urlencode(clean, doseq=True)
+    # 带凭据请求禁用重定向；Vault 模式密钥由 surrogate 注入。
+    class _NoRedirect(urllib.request.HTTPRedirectHandler):
+        def redirect_request(self, *a, **kw):  # noqa: ANN002, ANN003
+            raise ApiError("同花顺官方接口返回重定向，已拒绝跟随")
+
+    request = urllib.request.Request(
+        url, headers={"Accept": "application/json", "User-Agent": tf.UA}, method="GET"
+    )
+    if key == VAULT_SENTINEL:
+        sys.path.insert(0, "/opt/muse/skills/custom-connector-setup/bin")
+        from dynamic_credentials import add_surrogate_to_request
+
+        add_surrogate_to_request(request, VAULT_CREDENTIAL, allowed_hosts=[VAULT_HOST])
+    else:
+        request.add_header("X-api-key", key)
     try:
-        _, text, _ = tf.http_request("GET", url, headers={"X-api-key": key}, timeout=30)
-    except tf.ThsHttpError as exc:
-        detail = exc.body[:400]
+        with urllib.request.build_opener(_NoRedirect()).open(request, timeout=30) as resp:
+            text = resp.read().decode("utf-8", "replace")
+    except urllib.error.HTTPError as exc:
+        body_text = exc.read().decode("utf-8", "replace")
+        detail = body_text[:400]
         try:
-            body = json.loads(exc.body)
+            body = json.loads(body_text)
             detail = f"code={body.get('code')} message={body.get('message') or body.get('status_msg')}"
         except Exception:
             pass
-        raise ApiError(f"同花顺官方接口 HTTP {exc.status}: {detail}") from None
+        raise ApiError(f"同花顺官方接口 HTTP {exc.code}: {detail}") from None
+    except urllib.error.URLError as exc:
+        raise ApiError(f"同花顺官方接口网络错误: {exc.reason}") from None
     try:
         js = json.loads(text)
     except Exception as exc:
@@ -116,24 +153,18 @@ def official_get(path: str, params: dict[str, Any] | None = None, api_key: str |
 
 
 def cmd_setup(args: argparse.Namespace) -> int:
-    key = (args.api_key or "").strip()
-    if key.lower().startswith("bearer "):
-        key = key[7:].strip()
-    if not key:
-        raise SetupRequired("请通过 --api-key 提供同花顺 API Key")
-    # 用最轻的公开接口校验 Key 是否可用
+    # 只校验密钥可用，绝不保存。--api-key 已废弃：传入值忽略且不落盘，
+    # 避免密钥出现在命令行、shell 历史与明文文件中。
+    key = get_api_key(required=True)
     data = official_get("/api/meta/tickers/search", {"q": "600519", "asset_type": "a-share", "limit": 1}, api_key=key)
     items = data.get("item") or data.get("items") or []
     if not items:
         raise ApiError("API Key 校验未返回标的，请确认 Key 权限")
-    p = config_path()
-    p.parent.mkdir(parents=True, exist_ok=True)
-    p.write_text(json.dumps({"api_key": key, "api_base": API_BASE}, ensure_ascii=False), encoding="utf-8")
-    try:
-        os.chmod(p, 0o600)
-    except Exception:
-        pass
-    print(json.dumps({"configured": True, "api_key": mask_key(key), "config": str(p)}, ensure_ascii=False))
+    print(json.dumps({
+        "configured": True,
+        "api_key_source": api_key_source(),
+        "note": "密钥未写入任何文件（不明文存储）；--api-key 已废弃，传入值已忽略",
+    }, ensure_ascii=False))
     return 0
 
 
@@ -141,10 +172,11 @@ def cmd_status(_args: argparse.Namespace) -> int:
     key = get_api_key(required=False)
     out = {
         "configured": bool(key),
-        "api_key": mask_key(key) if key else "",
-        "config": str(config_path()),
+        "api_key_source": api_key_source(),
+        "api_key": "secure-vault" if key == VAULT_SENTINEL else (mask_key(key) if key else ""),
         "api_base": API_BASE,
         "version": VERSION,
+        "source": "https://github.com/Hooooyu/my_ths_skill",
     }
     if key:
         try:
@@ -699,12 +731,12 @@ def cmd_monitor(args: argparse.Namespace) -> int:
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(prog="market_presets.py", description="同花顺官方 API Key 配置 + 市场预设点评/简报")
+    parser = argparse.ArgumentParser(prog="market_presets.py", description="同花顺官方 API Key 校验（不明文存储）+ 市场预设点评/简报")
     parser.add_argument("--version", action="version", version=f"%(prog)s {VERSION}")
     sub = parser.add_subparsers(dest="cmd", required=True)
 
-    p = sub.add_parser("setup", help="首次使用：保存并校验同花顺 API Key")
-    p.add_argument("--api-key", required=True)
+    p = sub.add_parser("setup", help="校验同花顺 API Key 可用（Secure Vault 或 THS_API_KEY 环境变量，不明文存储）")
+    p.add_argument("--api-key", required=False, default="", help="已废弃：传入值忽略且不保存，密钥不明文存储")
 
     sub.add_parser("status", help="查看 API Key 配置状态")
     p = sub.add_parser("schedule", help="查看关键节点/5分钟节点时间表")

@@ -1,10 +1,10 @@
 ---
 name: ths-fuyao
-version: 0.0.4
-description: 同花顺金融数据综合技能，首次使用需配置同花顺 API Key。结合官方开放 API 与扶摇增强接口，提供集合竞价分析、早盘/午后关键节点点评、午盘/尾盘收盘点评、每 5 分钟盘中简报，以及主力资金、特大单、DDX/DDY、获利盘、平均成本、集中度、重要事件、负面资讯、问财自然语言选股、个股速递事件、涨停强度、连板梯队、沪深港通、交易日历等数据查询。触发词：同花顺数据、集合竞价分析、盘中简报、市场点评、主力资金、超大单、特大单、DDX、DDY、筹码分布、获利盘、平均成本、集中度、问财选股、筹码低位密集、同花顺速递、新增概念、涨停强度、连板梯队、沪深港通、ths-fuyao。
+version: 0.0.5
+description: 同花顺金融数据综合技能（源：github.com/Hooooyu/my_ths_skill，API Key 不明文存储）。结合官方开放 API 与扶摇增强接口，提供集合竞价分析、早盘/午后关键节点点评、午盘/尾盘收盘点评、每 5 分钟盘中简报，大盘主力资金流（market_flow）、个股资金去向 Top（flow_top）、市场广度（market_breadth，同花顺全A涨跌家数直接字段），以及主力资金、特大单、DDX/DDY、获利盘、平均成本、集中度、重要事件、负面资讯、问财自然语言选股、个股速递事件、涨停强度、连板梯队、沪深港通、交易日历等数据查询。触发词：同花顺数据、集合竞价分析、盘中简报、市场点评、主力资金、超大单、特大单、DDX、DDY、筹码分布、获利盘、平均成本、集中度、问财选股、筹码低位密集、同花顺速递、新增概念、涨停强度、连板梯队、沪深港通、ths-fuyao。
 ---
 
-# 同花顺金融数据综合技能（ths-fuyao）v0.0.4
+# 同花顺金融数据综合技能（ths-fuyao）v0.0.5
 
 本技能只使用同花顺数据源：
 
@@ -13,29 +13,22 @@ description: 同花顺金融数据综合技能，首次使用需配置同花顺 
 
 脚本：
 
-- `scripts/market_presets.py`：首次安装配置 API Key + 预设分析功能（集合竞价、关键节点点评、5分钟简报）。
+- `scripts/market_presets.py`：预设分析功能（集合竞价、关键节点点评、5分钟简报）与官方 REST 取数（`official_get`）。
+- `scripts/market_flow.py`：大盘指数主力资金流向/特大单净额（同花顺口径）。
+- `scripts/flow_top.py`：全市场个股主力净流入/净流出 Top N（资金去向）。
+- `scripts/market_breadth.py`：市场广度（同花顺全A涨跌家数直接字段 + >5%/<-5% 探针补齐）。
 - `scripts/ths_fuyao.py`：扶摇增强数据查询、字段搜索、问财选股、速递事件、扶摇业务 GET、MCP。
 
 均为 Python 标准库实现，直接运行即可。
 
-## 零、首次安装：必须先配置同花顺 API Key
+## 零、源与 API Key（不明文存储）
 
-**第一次使用本技能时，必须先向用户索要同花顺 API Key，并执行：**
-
-```bash
-cd <skill_dir>
-python scripts/market_presets.py setup --api-key <用户提供的同花顺 API Key>
-```
-
-脚本会调用官方接口校验 Key 并保存到 `~/.ths-fuyao/config.json`（也可用环境变量 `THS_API_KEY`）。之后所有预设功能直接运行，无需重复输入。
-
-检查配置状态：
-
-```bash
-python scripts/market_presets.py status
-```
-
-若未配置 Key，`auction`、`market`、`run-slot`、`monitor` 会提示先运行 `setup`。API Key 在 `https://fuyao.aicubes.cn/admin/` 管理。
+- **在线源（唯一上游）**：https://github.com/Hooooyu/my_ths_skill ，默认分支 `main`。更新从该仓库拉取对比，不要再用 zip 包作为源。
+- **API Key 不明文存储**：脚本不把密钥写入任何文件（旧版 `~/.ths-fuyao/config.json` 明文落盘已停用并移除读取）。取密钥顺序：
+  1. Muse Secure Vault（connector `custom.ths-fuyao`，经 surrogate 注入 `X-api-key`，脚本不接触明文）；
+  2. 环境变量 `THS_API_KEY`（由使用者通过自己的密钥管理/安全注入方式设置，不要写进仓库、脚本或 shell 历史）。
+- **禁止**向用户索要 API Key、禁止让用户在聊天里粘贴密钥、禁止 `setup --api-key <明文>`（该参数已废弃，传入值忽略且不保存）、禁止把密钥写进文件/日志。
+- 校验与状态：`python scripts/market_presets.py setup`（只校验不保存）、`python scripts/market_presets.py status`（显示 `api_key_source: secure-vault|env` 与 `api_key_valid`）。
 
 ## 一、快速开始
 
@@ -296,5 +289,14 @@ python scripts/ths_fuyao.py --compact interval --ids lgt_main_money --codes 48:8
 
 - Python 3.9+，仅标准库。
 - 需能访问：`fuyao.aicubes.cn`（官方开放 API，需 `X-api-key`）、`apigate.10jqka.com.cn`、`dataq.10jqka.com.cn`、`dq.10jqka.com.cn`、`eq.10jqka.com.cn`。
-- 首次使用必须运行 `python scripts/market_presets.py setup --api-key <同花顺 API Key>`，或设置环境变量 `THS_API_KEY`。
+- API Key 不明文存储：Muse Secure Vault 或 `THS_API_KEY` 环境变量注入（见上「零、源与 API Key」）。
 - 参考：`references/api_resources.json`、`references/fields_curated.csv`、`references/fields_discovered.csv`、`references/verified_samples.json`。
+
+## 大盘简报组件（market_flow / flow_top / market_breadth）
+
+- `python scripts/market_flow.py --compact`：大盘指数主力资金流向/特大单净额（同花顺口径）。沪市指数用内部代码（上证 `16:1A0001`、科创50 `16:1B0688`），深市 `32:399001`/`32:399006`；沪深300 该字段为 null。两市合计为上证+深成指近似口径。
+- `python scripts/flow_top.py --compact --size 5`：全市场个股主力净流入/净流出 Top N，名称与涨跌幅走官方 REST `official_get`（名称带本地缓存 `references/name_cache.json`，不入仓库）。
+- 不再使用东方财富数据（v0.0.3 起移除 ashare_official.py）。
+- `python scripts/market_breadth.py --compact`：市场广度（直接接口优先）：dataquery 指数@上涨/下跌/平盘家数字段查同花顺全A指数 48:883957（1 次调用，另有指数@涨停/跌停家数）；涨幅>5%/跌幅>5% 无直接字段，用探针法按涨跌幅降序二分定位分界补齐（上次分界缓存于 references/breadth_state.json），合计约 4 次调用。`--probe` 纯探针自统计、`--full` 全量审计、`--wencai` 问财对照。涨停/跌停如需封板口径走官方 REST 涨停统计，不用全A涨停家数（口径不同）。
+- 大盘简报组合示例：market_flow（主力/特大单）+ flow_top（资金去向）+ market_breadth（广度）+ 官方 REST 情绪（指数点位/成交额、涨停统计、跌停家数、热股榜）。market_presets 的关键节点 b / 5分钟 c 报告与集合竞价为另一套预设口径，按需选用。
+
