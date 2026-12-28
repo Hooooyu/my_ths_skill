@@ -31,7 +31,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any
 
-VERSION = "0.0.5"
+VERSION = "0.0.7"
 SERVER_NAME = "ths-fuyao-bridge"
 UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 HevoBridge/1.0"
 CN_TZ = timezone(timedelta(hours=8))

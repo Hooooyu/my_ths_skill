@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """同花顺官方 API Key 校验 + 市场预设点评/简报。
 
-源：https://github.com/Hooooyu/my_ths_skill（v0.0.5）。
+源：https://github.com/Hooooyu/my_ths_skill（v0.0.7）。
 API Key 不明文存储：脚本不把密钥写入任何文件。取密钥顺序：
 1. Muse Secure Vault（connector custom.ths-fuyao，经 surrogate 注入，
    脚本不接触明文）；
@@ -38,7 +38,7 @@ import urllib.request
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import ths_fuyao as tf  # noqa: E402
 
-VERSION = "0.0.6"
+VERSION = "0.0.7"
 CN_TZ = timezone(timedelta(hours=8))
 API_BASE = os.environ.get("THS_API_BASE", "https://fuyao.aicubes.cn").rstrip("/")
 # Muse Secure Vault 凭据名与哨兵值（不是密钥本身）

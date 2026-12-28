@@ -1,10 +1,10 @@
 ---
 name: ths-fuyao
-version: 0.0.6
+version: 0.0.7
 description: 同花顺金融数据综合技能（源：github.com/Hooooyu/my_ths_skill，API Key 不明文存储）。结合官方开放 API 与扶摇增强接口，提供集合竞价分析、早盘/午后关键节点点评、午盘/尾盘收盘点评、每 10 分钟盘中简报，大盘主力资金流（market_flow）、个股资金去向 Top（flow_top）、市场广度（market_breadth，同花顺全A涨跌家数直接字段），以及主力资金、特大单、DDX/DDY、获利盘、平均成本、集中度、重要事件、负面资讯、问财自然语言选股、个股速递事件、涨停强度、连板梯队、沪深港通、交易日历等数据查询。触发词：同花顺数据、集合竞价分析、盘中简报、市场点评、主力资金、超大单、特大单、DDX、DDY、筹码分布、获利盘、平均成本、集中度、问财选股、筹码低位密集、同花顺速递、新增概念、涨停强度、连板梯队、沪深港通、ths-fuyao。
 ---
 
-# 同花顺金融数据综合技能（ths-fuyao）v0.0.6
+# 同花顺金融数据综合技能（ths-fuyao）v0.0.7
 
 本技能只使用同花顺数据源：
 
@@ -18,6 +18,7 @@ description: 同花顺金融数据综合技能（源：github.com/Hooooyu/my_ths
 - `scripts/flow_top.py`：全市场个股主力净流入/净流出 Top N（资金去向）。
 - `scripts/market_breadth.py`：市场广度（同花顺全A涨跌家数直接字段 + >5%/<-5% 探针补齐）。
 - `scripts/ths_fuyao.py`：扶摇增强数据查询、字段搜索、问财选股、速递事件、扶摇业务 GET、MCP。
+- `scripts/ths_login.py`：可选；浏览器辅助登录并导出 `specific`/`interval` 所需 Cookie。
 
 均为 Python 标准库实现，直接运行即可。
 
@@ -260,9 +261,51 @@ python scripts/ths_fuyao.py --compact get f10_mergers_acquisitions --param limit
 
 `get` endpoint：`tradedate`、`limit_strength`、`change_table`、`short_term_highlights`、`single_stock_analysis`、`uplimit_distribution`、`uplimit_query_data`、`uplimit_interval_data`、`hsgt_time_share_minute`、`hsgt_fund_flow_history`、`f10_mergers_acquisitions`。
 
-### 7. `specific` / `interval`：需要 Cookie
+### 7. `specific` / `interval`：需要 Cookie（可选）
 
-需要环境变量 `THS_COOKIE` 或 `--cookie`：
+#### 获取 Cookie 的方式
+
+**方式一：浏览器自动登录脚本（推荐）**
+
+```bash
+python scripts/ths_login.py
+```
+
+- 会打开一个浏览器窗口，在同花顺登录页完成密码/短信/二维码登录；
+- 检测到登录 Cookie（`sess_tk`，或 `userid + sessionid`）后自动保存到 `~/.ths-fuyao/cookie.txt`；
+- 同时生成 `~/.ths-fuyao/env.ps1` 与 `env.sh`；
+- 常用参数：`--timeout 300`、`--channel chrome`、`--proxy http://127.0.0.1:7897`、`--headless`（首次登录建议使用可见窗口）。
+- 依赖 Playwright：`pip install playwright`（已有可忽略）。
+
+登录成功后加载 Cookie 文件：
+
+```powershell
+# PowerShell
+. "$HOME\.ths-fuyao\env.ps1"
+# 或
+$env:THS_COOKIE_FILE = "$HOME\.ths-fuyao\cookie.txt"
+```
+
+```bash
+# bash
+source ~/.ths-fuyao/env.sh
+```
+
+**方式二：已有登录会话参数时直接换 Cookie**
+
+```bash
+python scripts/ths_fuyao.py cookie-from-session --userid <UID> --sessionid <SID> --expires "2026-12-31 23:59:59" --save ~/.ths-fuyao/cookie.txt
+```
+
+**方式三：手动复制**
+
+在本机正常浏览器登录同花顺后，从开发者工具复制 `*.10jqka.com.cn` 请求的 `Cookie` 整串，写入 `~/.ths-fuyao/cookie.txt`，再设置 `THS_COOKIE_FILE`（或 `THS_COOKIE`）。
+
+> 如果 `ths_login.py` 提示登录页返回 `Nginx forbidden`，通常是当前网络/代理被站点拦截：可尝试 `--proxy`，或使用本机正常浏览器登录后手动复制 Cookie。Cookie 属于敏感凭据，不要提交到仓库或发到聊天里。
+
+#### 使用 Cookie
+
+需要环境变量 `THS_COOKIE` 或 `THS_COOKIE_FILE`（或命令加 `--cookie`）：
 
 ```bash
 python scripts/ths_fuyao.py --compact specific --ids F10-ind_decription --codes 600519
@@ -290,6 +333,7 @@ python scripts/ths_fuyao.py --compact interval --ids lgt_main_money --codes 48:8
 - Python 3.9+，仅标准库。
 - 需能访问：`fuyao.aicubes.cn`（官方开放 API，需 `X-api-key`）、`apigate.10jqka.com.cn`、`dataq.10jqka.com.cn`、`dq.10jqka.com.cn`、`eq.10jqka.com.cn`。
 - API Key 不明文存储：Muse Secure Vault 或 `THS_API_KEY` 环境变量注入（见上「零、源与 API Key」）。
+- `specific` / `interval` 可选配置 Cookie：运行 `python scripts/ths_login.py`（依赖 Playwright），或手动设置 `THS_COOKIE` / `THS_COOKIE_FILE`；其余功能不依赖 Cookie。
 - 参考：`references/api_resources.json`、`references/fields_curated.csv`、`references/fields_discovered.csv`、`references/verified_samples.json`。
 
 ## 大盘简报组件（market_flow / flow_top / market_breadth）
@@ -301,7 +345,7 @@ python scripts/ths_fuyao.py --compact interval --ids lgt_main_money --codes 48:8
 - 大盘简报组合示例：market_flow（主力/特大单）+ flow_top（资金去向）+ market_breadth（广度）+ 官方 REST 情绪（指数点位/成交额、涨停统计、跌停家数、热股榜）。market_presets 的关键节点 b / 10分钟 c 报告与集合竞价为另一套预设口径，按需选用。
 
 
-## 简报模板（v0.0.6，10 分钟简报与关键节点共用）
+## 简报模板（v0.0.7，10 分钟简报与关键节点共用）
 
 每条简报按以下形态输出，一屏读完；关键节点在各行内加深（资金去向 Top 5、涨跌幅>5% 家数、热榜、连板梯队、全天路径回顾与下一交易日观察）：
 

@@ -1,4 +1,4 @@
-# ths-fuyao v0.0.6
+# ths-fuyao v0.0.7
 
 同花顺金融数据综合 Skill：官方开放 API + 扶摇增强接口，内置集合竞价分析、关键节点点评、每 10 分钟盘中简报，以及大盘主力资金流、个股资金去向 Top、市场广度（同花顺全A涨跌家数）。
 
@@ -46,6 +46,17 @@ python scripts/ths_fuyao.py --compact wencai "筹码低位密集" --num 20
 python scripts/ths_fuyao.py --compact events 688815
 ```
 
+## Cookie 登录（可选，仅 specific / interval 需要）
+
+```bash
+python scripts/ths_login.py           # 打开浏览器登录同花顺，自动保存 ~/.ths-fuyao/cookie.txt
+. "$HOME/.ths-fuyao/env.ps1"          # PowerShell 加载 THS_COOKIE_FILE
+```
+
+- 也支持 `python scripts/ths_fuyao.py cookie-from-session --userid ... --sessionid ... --expires ... --save ...`，或手动复制 Cookie。
+- 其它数据查询与预设点评不依赖 Cookie；API Key 依然按“不明文存储”方式注入。
+- `ths_login.py` 依赖 Playwright；Cookie 属于敏感凭据，不要提交到仓库。
+
 ## 目录
 
 ```text
@@ -55,6 +66,7 @@ scripts/ths_fuyao.py      扶摇增强数据查询
 scripts/market_flow.py    大盘主力资金流
 scripts/flow_top.py       个股资金去向 Top N
 scripts/market_breadth.py 市场广度
+scripts/ths_login.py      浏览器登录获取 Cookie（可选）
 references/               接口索引与字段清单
 ```
 
