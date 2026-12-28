@@ -1,0 +1,153 @@
+{
+  "schema": 1,
+  "verified_at": "2026-12-28",
+  "anonymous": {
+    "dataquery": {
+      "method": "POST",
+      "url": "http://dataq.10jqka.com.cn/header/v1/dataquery",
+      "headers": {"Content-Type": "application/json", "source": "hevo", "traceid": "<uuid>"},
+      "body_example": {
+        "data_ids": ["wc_e18a57bee52135c5bc93ec777fee6940", "wc_8278f1fc4a56377fbaebcd672ae017f2"],
+        "include": {"type": "codes", "codes": [{"market": "17", "codes": ["600519"]}]},
+        "sort_id": "wc_e18a57bee52135c5bc93ec777fee6940",
+        "sort_type": "desc",
+        "page_begin": 0,
+        "page_size": 20
+      },
+      "include_types": ["codes", "markets", "blocks"],
+      "response": "data{meta_data[{data_id,status,markets[{market,index_name,unit,value_type,timestamp}]}],code_values[{market,code,values[]}],total}；values 与 meta_data 下标对齐"
+    },
+    "field_catalog": {
+      "method": "GET",
+      "url": "https://apigate.10jqka.com.cn/d/platform/headerlist/new/v1/query?query={keyword}",
+      "response": "data.details[{data_id,show_name,index_name,timestamp,type,unit}]"
+    },
+    "wencai_select": {
+      "method": "GET",
+      "url": "http://apigate.10jqka.com.cn/d/platform/dynamicplate/stocks/self/v2/select?query={natural_language}&num={n}",
+      "response": "data{total,codes[{market,code}],chunks_info[]}；真实命中数看 chunks_info 括号里的数字",
+      "examples": ["筹码低位密集", "获利盘大于90%", "主力资金净流入大于1亿的股票", "涨停原因类别包含AI"]
+    },
+    "stock_events": {
+      "method": "GET",
+      "url": "http://eq.10jqka.com.cn/stockCourier/api/courier/eventData/{market}/{code}.txt",
+      "response": "data.events[{catename,title,content,date,stime,url}]",
+      "note": "market 用 17 沪市（含科创板 688/689）、33 深市、151 北交所"
+    },
+    "babel": {
+      "method": "POST",
+      "url": "https://dq.10jqka.com.cn/fuyao/header/babel/v1/get",
+      "body": {"code_list": ["17:600519"], "header_list": ["diff_value_1d", "diff_value_3d"]},
+      "response": "data.data_list[{code,value_list[]}]"
+    },
+    "fuyao_gets": {
+      "prefix": "https://dq.10jqka.com.cn",
+      "items": {
+        "tradedate": {"path": "/fuyao/tradedate/default/v1/get-history-trade-date", "params": ["start_date", "end_date"]},
+        "limit_strength": {"path": "/fuyao/pc_hevo_ztjj/focus_limit_up/v1/limit_strength", "params": ["date", "filter"]},
+        "change_table": {"path": "/fuyao/pc_hevo_ztjj/focus_limit_up/v1/change-table", "params": ["strategy", "filter", "date", "field", "orderField", "orderType", "limit", "page"]},
+        "short_term_highlights": {"path": "/fuyao/pc_hevo_ztjj/focus_limit_up/v1/short-term-highlights", "params": ["market", "code", "indexCode"]},
+        "single_stock_analysis": {"path": "/fuyao/pc_hevo_ztjj/focus_limit_up/v1/single_stock_analysis", "params": ["indexCode", "startTime", "endTime"]},
+        "uplimit_distribution": {"path": "/fuyao/ext_quote_uplimit_down/extquote_updown/v1/distribution", "params": ["date"]},
+        "uplimit_query_data": {"path": "/fuyao/ext_quote_uplimit_down/extquote_updown/v1/query_data", "params": ["date"]},
+        "uplimit_interval_data": {"path": "/fuyao/ext_quote_uplimit_down/extquote_updown/v1/query_interval_data", "params": ["begin", "end"]},
+        "hsgt_time_share_minute": {"path": "/fuyao/hsgt/default/v1/time_share_minute", "params": ["type=north|south"]},
+        "hsgt_fund_flow_history": {"path": "/fuyao/hsgt/default/v1/fund_flow_history", "params": ["type=north|south", "page_index", "page_size"]},
+        "f10_mergers_acquisitions": {"path": "/fuyao/f10_operation_api/holder/v1/mergers_acquisitions", "params": ["limit"]}
+      }
+    }
+  },
+  "cookie_required": {
+    "headers": {"Platform": "hevo", "Source-Id": "PC", "Cookie": "sess_tk=..."},
+    "specific_data": {
+      "method": "POST",
+      "url": "https://dataq.10jqka.com.cn/fetch-data-server/fetch/v1/specific_data",
+      "body_example": {
+        "code_selectors": {"include": [{"type": "stock_code", "values": ["17:600519"]}]},
+        "indexes": [{"index_id": "F10-ind_decription", "time_type": "SNAPSHOT", "timestamp": "0"}],
+        "page_info": {"page_begin": 0, "page_size": 20}
+      }
+    },
+    "interval_data": {
+      "method": "POST",
+      "url": "https://dataq.10jqka.com.cn/fetch-data-server/fetch/v1/interval_data",
+      "body_example": {
+        "time_range": {"time_type": "DAY_1", "start": "<unix_seconds>", "end": "<unix_seconds>"},
+        "indexes": [{"codes": ["48:883957"], "index_info": [{"index_id": "lgt_main_money"}]}]
+      },
+      "time_types": ["SNAPSHOT", "DAY_1", "TRADE_DAILY", "QUARTER", "QUARTER_1", "YEAR_1", "TREND"]
+    },
+    "cookie_source": "http://upass.10jqka.com.cn/docookie2.php?userid=<uid>&sessionid=<sid>&signvalid=<yyyyMMddHH>"
+  },
+  "market_ids": {"17": "沪市（含科创板688/689）", "33": "深市", "151": "北交所", "16": "上证指数", "32": "深证指数", "48": "同花顺指数"},
+  "data_ids": {
+    "capital_flow": {
+      "主力资金流向": "wc_e18a57bee52135c5bc93ec777fee6940",
+      "主力资金流向_变体": "wc_aa276da227203a6a8397fac42695a959",
+      "特大单净额": "wc_8278f1fc4a56377fbaebcd672ae017f2",
+      "资金流向": "wc_9595b076dbc23e7fb9fea67a5c7338ae",
+      "资金流向_变体1": "wc_7c92f99fd28438ad823d8a3ace422cb9",
+      "资金流向_变体2": "wc_3061c3b0a7d73071b954d45455404c1f",
+      "dde大单净量": "wc_0cf8f7dd11a232cdbdee053abaa4ef01",
+      "大单动向ddx": "wc_9b27abb03fe732e986955c94c1e6f2c1",
+      "涨跌动因ddy": "wc_6becc9774e3837ea9ca2c40f98bbb65d",
+      "陆股通净买入额": "wc_45800993f428386f896eadb0f07d90a4",
+      "被动买入比": "wc_7b8545125f59353c834a9087d6a77a10"
+    },
+    "chip": {
+      "收盘获利": "wc_ae213a38ee743df29b9f3738362dcd0f",
+      "获利盘": "wc_f534c07579e536c3a3e325d6f647ab26",
+      "平均成本": "wc_82778e6e81ca3858be6d2af4c1e5eaf3",
+      "集中度90": "wc_6cb257ba83a53d66b9829d93a8bf4d06",
+      "集中度70": "wc_438c462e998a36e198323e5608812945",
+      "筹码锁定": "wc_26a6c5968dad3494aa183ff21d820f3a",
+      "筹码锁定_变体": "wc_8b72b5b90ecb3a939bcc82b3139e32f0",
+      "技术形态": "wc_32d7d6a821883870832830e19d32edeb"
+    },
+    "events": {
+      "重要事件名称": "wc_2103c90716f6332abb88f9add3f9a581",
+      "负面资讯标题": "wc_bfe45be63f613ba3957fa9aa45954428",
+      "负面资讯时间": "wc_104b018db4a9348d916c0ebc70918d13",
+      "负面资讯风险类别": "wc_4262dc7edc0d3b91aaaaf7e876661a67",
+      "负面资讯来源": "wc_1fac1b8f58f03bd885c72da789d2e003",
+      "负面资讯重要性": "wc_ec36e367a0f330518dd39f05a6209ac6",
+      "负面资讯链接": "wc_d4c24a39a0e23e50ad430293f47b086d",
+      "事件类型": "wc_e9f3ea940ca831ab894fdf3825add58d"
+    },
+    "fund_etf": {
+      "基金@基金份额": "wc_45d84da5ba9032e8a36d2826543e0214",
+      "基金@基金份额变化": "wc_a0c7cc3f64713810a038e960e4d9ad95",
+      "基金@基金份额环比增长": "wc_49c816ec82143e60bf38210888ecb90a",
+      "基金@基金份额环比增长_变体": "wc_2833f966594736f2a479dc373e7bf1a0",
+      "基金@单季度申购赎回净额": "wc_d449c86376c338ca885702225ea087dc"
+    },
+    "concept": {
+      "所属概念": "wc_9043fcc0557934e0ba7381290ecf85ba",
+      "指数@同花顺概念指数": "wc_8150eae6b7cd34a89846479c1795ef44",
+      "概念解析": "wc_d2a2e8bf2a2938a88864b04deeda8222",
+      "涨停原因类别": "wc_cf8e5c5943a63e6fb855bc939a143fbe"
+    },
+    "dragon_tiger": {
+      "机构席位净额": "wc_554da40b5462375fb09fec6f24cbdbfd",
+      "营业部净额": "wc_9eff511b108f390990fb4e6f95ce7a70",
+      "上榜日期": "wc_532411de98e138c4b23aa02912ff0628",
+      "上榜原因": "wc_119a1d3b68ac39a1a6d5f8b93108eb11"
+    }
+  },
+  "interval_index_ids": [
+    "lgt_main_money", "hsgt_main_money", "statistics_meat_cnt", "statistics_noodle_cnt", "ggt_net_buy",
+    "lgt_stock_hold_num", "lgt_stock_hold_tradeable_per", "rzrq_financing_buy_amount_net", "rzrq_sec_lending_sell_amount_net",
+    "first_board_am_cnt", "first_board_pm_cnt", "continue_board_am_cnt", "continue_board_pm_cnt",
+    "index_style_interval_index_trend", "index_style_interval_index_market_cap_trend",
+    "F10-flow_ten_shareholders_flow_ratio_total", "F10-institution_accumlated_held_ratio",
+    "F10-operating_income_total", "F10-operating_profit", "F10-parent_holder_net_profit",
+    "F10-assets_total", "F10-total_debt", "F10-holder_equity_total",
+    "F10-act_cash_flow_net", "F10-invest_cash_flow_net", "F10-financing_cash_flow_net"
+  ],
+  "specific_index_ids": [
+    "F10-ind_decription", "code_name", "hsgt_quota_balance", "hsgt_net_inflow", "hsgt_trade_status", "hsgt_trade_status_msg",
+    "auction_amount", "auction_volume", "auction_yd_ratio", "bid_limit_up_num", "bid_limit_down_num",
+    "price_change_ratio_pct", "rise_cnt", "fall_cnt", "up_down_limit_up_num", "main_net_inflow",
+    "statistics_meat_cnt", "statistics_noodle_cnt", "up_down_stock_limit_up_volume_money", "up_down_stock_limit_down_volume_money"
+  ]
+}

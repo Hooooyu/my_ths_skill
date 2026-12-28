@@ -1,0 +1,682 @@
+{
+  "generated_at": "2026-12-27 19:18:45 -0800",
+  "note": "以下为 2026-12-28 上午（北京时间）实测响应，行情数据实时变化，仅作接口可用性证据。",
+  "samples": {
+    "field_search_主力资金": {
+      "keyword": "主力资金",
+      "count": 1,
+      "fields": [
+        {
+          "timestamp": "20261228",
+          "unit": "元",
+          "type": "DOUBLE",
+          "data_id": "wc_e18a57bee52135c5bc93ec777fee6940",
+          "index_name": "主力资金流向",
+          "show_name": "主力资金流向",
+          "color_configuration": true,
+          "is_financial_index": false,
+          "partition_configuration": false,
+          "show_mark": false,
+          "show_type": "default",
+          "tracesource_flag": false,
+          "report_type": "TRADE_DAILY"
+        }
+      ]
+    },
+    "dataquery_capital_chip": {
+      "total": 2,
+      "returned": 2,
+      "meta": [
+        {
+          "data_id": "wc_e18a57bee52135c5bc93ec777fee6940",
+          "name": "主力资金流向",
+          "status": "valid",
+          "unit": "元",
+          "value_type": "DOUBLE",
+          "timestamp": "20261228"
+        },
+        {
+          "data_id": "wc_8278f1fc4a56377fbaebcd672ae017f2",
+          "name": "特大单净额",
+          "status": "valid",
+          "unit": "元",
+          "value_type": "DOUBLE",
+          "timestamp": "20261228"
+        },
+        {
+          "data_id": "wc_9595b076dbc23e7fb9fea67a5c7338ae",
+          "name": "资金流向",
+          "status": "valid",
+          "unit": "元",
+          "value_type": "DOUBLE",
+          "timestamp": "20261228"
+        },
+        {
+          "data_id": "wc_7c92f99fd28438ad823d8a3ace422cb9",
+          "name": "资金流向",
+          "status": "valid",
+          "unit": "元",
+          "value_type": "DOUBLE",
+          "timestamp": "20261228"
+        },
+        {
+          "data_id": "wc_3061c3b0a7d73071b954d45455404c1f",
+          "name": "资金流向",
+          "status": "valid",
+          "unit": "元",
+          "value_type": "DOUBLE",
+          "timestamp": "20261228"
+        },
+        {
+          "data_id": "wc_0cf8f7dd11a232cdbdee053abaa4ef01",
+          "name": "dde大单净量",
+          "status": "valid",
+          "unit": "%",
+          "value_type": "DOUBLE",
+          "timestamp": "20261228"
+        },
+        {
+          "data_id": "wc_ae213a38ee743df29b9f3738362dcd0f",
+          "name": "收盘获利",
+          "status": "valid",
+          "unit": "%",
+          "value_type": "DOUBLE",
+          "timestamp": "20261228"
+        },
+        {
+          "data_id": "wc_f534c07579e536c3a3e325d6f647ab26",
+          "name": "获利盘",
+          "status": "valid",
+          "unit": "",
+          "value_type": "DOUBLE",
+          "timestamp": "20261228"
+        },
+        {
+          "data_id": "wc_82778e6e81ca3858be6d2af4c1e5eaf3",
+          "name": "平均成本",
+          "status": "valid",
+          "unit": "元",
+          "value_type": "DOUBLE",
+          "timestamp": "20261228"
+        },
+        {
+          "data_id": "wc_6cb257ba83a53d66b9829d93a8bf4d06",
+          "name": "集中度90",
+          "status": "valid",
+          "unit": "%",
+          "value_type": "DOUBLE",
+          "timestamp": "20261228"
+        },
+        {
+          "data_id": "wc_438c462e998a36e198323e5608812945",
+          "name": "集中度70",
+          "status": "valid",
+          "unit": "%",
+          "value_type": "DOUBLE",
+          "timestamp": "20261228"
+        },
+        {
+          "data_id": "wc_26a6c5968dad3494aa183ff21d820f3a",
+          "name": null,
+          "status": "invalid",
+          "unit": null,
+          "value_type": null,
+          "timestamp": null
+        }
+      ],
+      "records": [
+        {
+          "market": "33",
+          "code": "000001",
+          "thscode": "000001.SZ",
+          "主力资金流向": -46638616.21,
+          "特大单净额": -35433299,
+          "资金流向": -50074150.06,
+          "资金流向#wc_7c92f99fd28438ad823d8a3ace422cb9": null,
+          "资金流向#wc_3061c3b0a7d73071b954d45455404c1f": -50166303.06,
+          "dde大单净量": -0.017,
+          "收盘获利": 74.475,
+          "获利盘": 19.774,
+          "平均成本": 11.66,
+          "集中度90": 7.343,
+          "集中度70": 4.737,
+          "wc_26a6c5968dad3494aa183ff21d820f3a": null
+        },
+        {
+          "market": "17",
+          "code": "600519",
+          "thscode": "600519.SH",
+          "主力资金流向": -141581772.72000003,
+          "特大单净额": -44760978.649999976,
+          "资金流向": -107844885.43000007,
+          "资金流向#wc_7c92f99fd28438ad823d8a3ace422cb9": null,
+          "资金流向#wc_3061c3b0a7d73071b954d45455404c1f": -105867015.43000007,
+          "dde大单净量": 0.001,
+          "收盘获利": 98.377,
+          "获利盘": 26.161,
+          "平均成本": 1313.76,
+          "集中度90": 11.831,
+          "集中度70": 7.98,
+          "wc_26a6c5968dad3494aa183ff21d820f3a": null
+        }
+      ]
+    },
+    "dataquery_sorted_market_top5": {
+      "total": 2240,
+      "returned": 5,
+      "meta": [
+        {
+          "data_id": "wc_e18a57bee52135c5bc93ec777fee6940",
+          "name": "主力资金流向",
+          "status": "valid",
+          "unit": "元",
+          "value_type": "DOUBLE",
+          "timestamp": "20261228"
+        },
+        {
+          "data_id": "wc_4bd8928f9a313aca94d262dfb7be9b79",
+          "name": "成交额",
+          "status": "valid",
+          "unit": "元",
+          "value_type": "DOUBLE",
+          "timestamp": "20261228"
+        }
+      ],
+      "records": [
+        {
+          "market": "17",
+          "code": "600105",
+          "thscode": "600105.SH",
+          "主力资金流向": 301169310.55,
+          "成交额": 1826682877.13
+        },
+        {
+          "market": "17",
+          "code": "688815",
+          "thscode": "688815.SH",
+          "主力资金流向": 244510962.03999996,
+          "成交额": 2706223361.95
+        },
+        {
+          "market": "17",
+          "code": "600487",
+          "thscode": "600487.SH",
+          "主力资金流向": 225129584.36,
+          "成交额": 2277728570.47
+        },
+        {
+          "market": "17",
+          "code": "688498",
+          "thscode": "688498.SH",
+          "主力资金流向": 199987318.92000008,
+          "成交额": 2985647378.87
+        },
+        {
+          "market": "17",
+          "code": "601169",
+          "thscode": "601169.SH",
+          "主力资金流向": 168440609.19000006,
+          "成交额": 904081595.2
+        }
+      ]
+    },
+    "dataquery_event_fields_600519": {
+      "total": 1,
+      "returned": 1,
+      "meta": [
+        {
+          "data_id": "wc_2103c90716f6332abb88f9add3f9a581",
+          "name": "重要事件名称",
+          "status": "valid",
+          "unit": "",
+          "value_type": "STR",
+          "timestamp": ""
+        },
+        {
+          "data_id": "wc_bfe45be63f613ba3957fa9aa45954428",
+          "name": "负面资讯标题",
+          "status": "valid",
+          "unit": "",
+          "value_type": "STR",
+          "timestamp": "20261128-20261228"
+        },
+        {
+          "data_id": "wc_45800993f428386f896eadb0f07d90a4",
+          "name": "陆股通净买入额",
+          "status": "valid",
+          "unit": "元",
+          "value_type": "DOUBLE",
+          "timestamp": "20261225"
+        }
+      ],
+      "records": [
+        {
+          "market": "17",
+          "code": "600519",
+          "thscode": "600519.SH",
+          "重要事件名称": "融券卖出榜",
+          "负面资讯标题": "茅台因现金流价格贵被调出中证800现金流指数",
+          "陆股通净买入额": 0
+        }
+      ]
+    },
+    "wencai_筹码低位密集": {
+      "query": "筹码低位密集",
+      "total": 3,
+      "chunks_info": [
+        "筹码低位单峰密集 (111)"
+      ],
+      "records": [
+        {
+          "market": "151",
+          "code": "920779",
+          "thscode": "920779.BJ"
+        },
+        {
+          "market": "151",
+          "code": "920081",
+          "thscode": "920081.BJ"
+        },
+        {
+          "market": "151",
+          "code": "920067",
+          "thscode": "920067.BJ"
+        }
+      ]
+    },
+    "wencai_主力资金净流入大于1亿": {
+      "query": "主力资金净流入大于1亿的股票",
+      "total": 5,
+      "chunks_info": [
+        "主力资金流向大于1亿 (28)"
+      ],
+      "records": [
+        {
+          "market": "17",
+          "code": "601169",
+          "thscode": "601169.SH"
+        },
+        {
+          "market": "33",
+          "code": "301661",
+          "thscode": "301661.SZ"
+        },
+        {
+          "market": "33",
+          "code": "001309",
+          "thscode": "001309.SZ"
+        },
+        {
+          "market": "17",
+          "code": "601006",
+          "thscode": "601006.SH"
+        },
+        {
+          "market": "33",
+          "code": "002368",
+          "thscode": "002368.SZ"
+        }
+      ]
+    },
+    "wencai_获利盘大于90%": {
+      "query": "获利盘大于90%",
+      "total": 3,
+      "chunks_info": [
+        "收盘获利大于90% (183)"
+      ],
+      "records": [
+        {
+          "market": "33",
+          "code": "000039",
+          "thscode": "000039.SZ"
+        },
+        {
+          "market": "33",
+          "code": "000088",
+          "thscode": "000088.SZ"
+        },
+        {
+          "market": "33",
+          "code": "000333",
+          "thscode": "000333.SZ"
+        }
+      ]
+    },
+    "wencai_涨停原因类别包含AI": {
+      "query": "涨停原因类别包含AI",
+      "total": 3,
+      "chunks_info": [
+        "涨停原因类别包含ai (3)"
+      ],
+      "records": [
+        {
+          "market": "33",
+          "code": "002045",
+          "thscode": "002045.SZ"
+        },
+        {
+          "market": "33",
+          "code": "002212",
+          "thscode": "002212.SZ"
+        },
+        {
+          "market": "17",
+          "code": "603115",
+          "thscode": "603115.SH"
+        }
+      ]
+    },
+    "stock_events_600519": {
+      "market": "17",
+      "code": "600519",
+      "thscode": "600519.SH",
+      "count": 1,
+      "events": [
+        {
+          "title": "将于2027-04-26披露《2026年年报》",
+          "content": "将于2027-04-26披露《2026年年报》",
+          "catename": "业绩预披露",
+          "date": "2027-04-26",
+          "stime": "1798041600",
+          "url": "",
+          "id": "87885254"
+        }
+      ],
+      "settings": {
+        "setting": "true",
+        "setting_url": "https://eq.10jqka.com.cn/thsEventSet/index.html"
+      },
+      "raw_count": 1
+    },
+    "limit_strength_20261225": {
+      "status_code": 0,
+      "data": {
+        "limit_up_count": {
+          "yesterday": {
+            "open_num": 22,
+            "rate": 0.7380952380952381,
+            "num": 62,
+            "history_num": 84
+          },
+          "today": {
+            "open_num": 15,
+            "rate": 0.6153846153846154,
+            "num": 24,
+            "history_num": 39
+          }
+        },
+        "limit_down_count": {
+          "yesterday": {
+            "open_num": 6,
+            "rate": 0.7,
+            "num": 14,
+            "history_num": 20
+          },
+          "today": {
+            "open_num": 13,
+            "rate": 0.8354430379746836,
+            "num": 66,
+            "history_num": 79
+          }
+        }
+      },
+      "status_msg": "success"
+    },
+    "tradedate_202612": {
+      "status_code": 0,
+      "data": [
+        "20261201",
+        "20261202",
+        "20261203",
+        "20261204",
+        "20261207",
+        "20261208",
+        "20261209",
+        "20261210",
+        "20261211",
+        "20261214",
+        "20261215",
+        "20261216",
+        "20261217",
+        "20261218",
+        "20261221",
+        "20261222",
+        "20261223",
+        "20261224",
+        "20261225",
+        "20261228",
+        "20261229",
+        "20261230",
+        "20261231"
+      ],
+      "status_msg": "success"
+    },
+    "uplimit_distribution_20261225": {
+      "result": {
+        "last_update_time": "2026-12-25 15:32:01",
+        "limit_down": 90,
+        "limit_up": 29,
+        "distribution": [
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          1,
+          0,
+          0,
+          1,
+          1,
+          0,
+          0,
+          1,
+          0,
+          13,
+          19,
+          4,
+          10,
+          11,
+          20,
+          27,
+          41,
+          76,
+          162,
+          346,
+          55,
+          473,
+          611,
+          744,
+          863,
+          771,
+          540,
+          327,
+          183,
+          88,
+          119,
+          39,
+          11,
+          7,
+          5,
+          0,
+          0,
+          1,
+          0,
+          1,
+          3,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "status_code": 0,
+      "status_msg": "success"
+    },
+    "hsgt_fund_flow_history_south_page1": {
+      "status_code": 0,
+      "data": {
+        "is_first_page": true,
+        "has_next_page": false,
+        "navigate_first_page": 1,
+        "start_row": 0,
+        "navigatepage_nums": [
+          1
+        ],
+        "page_num": 1,
+        "navigate_last_page": 1,
+        "list": [
+          {
+            "sz_inflow": 0.0,
+            "total_sum_net_buy": 5554636157300.0,
+            "total_net_buy": 663830000.0,
+            "sh_sum_net_buy": 3283848131100.0,
+            "total_inflow": 0.0,
+            "sh_net_buy": 892740000.0,
+            "sz_net_buy": -228910000.0,
+            "trade_date": "2026-12-24",
+            "sz_sum_net_buy": 2270788026200.0,
+            "sh_inflow": 0.0
+          },
+          {
+            "sz_inflow": 0.0,
+            "total_sum_net_buy": 5553972327300.0,
+            "total_net_buy": -1922970000.0,
+            "sh_sum_net_buy": 3282955391100.0,
+            "total_inflow": 0.0,
+            "sh_net_buy": -2661260000.0,
+            "sz_net_buy": 738290000.0,
+            "trade_date": "2026-12-23",
+            "sz_sum_net_buy": 2271016936200.0,
+            "sh_inflow": 0.0
+          },
+          {
+            "sz_inflow": 0.0,
+            "total_sum_net_buy": 5555895297300.0,
+            "total_net_buy": -1408480000.0,
+            "sh_sum_net_buy": 3285616651100.0,
+            "total_inflow": 0.0,
+            "sh_net_buy": 2298240000.0,
+            "sz_net_buy": -3706720000.0,
+            "trade_date": "2026-12-22",
+            "sz_sum_net_buy": 2270278646200.0,
+            "sh_inflow": 0.0
+          }
+        ],
+        "end_row": 2,
+        "next_page": 0,
+        "has_previous_page": false,
+        "total": 2782,
+        "pages": 1,
+        "size": 3,
+        "navigate_pages": 8,
+        "pre_page": 0,
+        "is_last_page": true,
+        "page_size": 3
+      },
+      "status_msg": "OK"
+    },
+    "hsgt_time_share_minute_north_summary": {
+      "status_code": 0,
+      "data_keys": [
+        "cache_time",
+        "count",
+        "ggt_market_closed_reason",
+        "ggt_market_status",
+        "ggt_market_status_desc",
+        "hgt_market_closed_reason",
+        "hgt_market_status",
+        "hgt_market_status_desc",
+        "list",
+        "time_list",
+        "trade_date",
+        "type"
+      ],
+      "cache_time": "2026-12-28 11:18:45",
+      "count": 129,
+      "time_list_first5": [
+        "08:00",
+        "09:11",
+        "09:12",
+        "09:13",
+        "09:14"
+      ],
+      "time_list_len": 129
+    },
+    "babel_600519": {
+      "status_code": 0,
+      "data": {
+        "data_list": [
+          {
+            "code": "17:600519",
+            "value_list": [
+              -0.62,
+              -0.62
+            ]
+          }
+        ]
+      },
+      "status_msg": "success"
+    },
+    "specific_data_no_cookie": {
+      "http_status": 401,
+      "body": "{\"status_code\":401,\"status_msg\":\"cookie sess_tk missing\"}\n"
+    },
+    "interval_data_no_cookie": {
+      "http_status": 401,
+      "body": "{\"status_code\":401,\"status_msg\":\"cookie sess_tk missing\"}\n"
+    },
+    "stock_events_688815_新增概念": {
+      "market": "17",
+      "code": "688815",
+      "thscode": "688815.SH",
+      "count": 3,
+      "events": [
+        {
+          "title": "重要提示：新上市",
+          "content": "新上市",
+          "catename": "重要提示",
+          "date": "2026-12-25",
+          "stime": "1797955200",
+          "url": "",
+          "id": "87867268"
+        },
+        {
+          "title": "新增概念：羲禾科技新增“共封装光学(CPO)”概念",
+          "content": "羲禾科技新增“共封装光学(CPO)”概念\n\n根据2026年12月22日招股说明书：羲禾科技专注于硅光集成技术的研发及商业化，主要产品为高性能硅光集成芯片，产品速率覆盖 400G、 800G 及 1.6T，已在 AI 集群及超大型数据中心得到规模应用， 2026 年，公司推出 NPO/CPO 收发一体芯片已实现收入。",
+          "catename": "新增概念",
+          "date": "2026-12-25",
+          "stime": "1798182721",
+          "url": "https://eq.10jqka.com.cn/webpage/concept-change/index.html?id=39205",
+          "id": "87888834"
+        },
+        {
+          "title": "异动解读：硅光芯片+CPO+业绩预增。行业原因：据国家统计局数据，前11个月计算机、通信和其他电子设备制造业利润同比增长1.0倍，光纤制造、光缆制造利润分别增长6.6倍和1.7倍，算力建设拉动光纤需求。公司原因：1、据2026年12月22日招股说明书，公司推出NPO/CPO收发一体芯片已实现收入，1.6T NPO/CPO收发一体芯片已实现销售，3.2T/6.4T NPO/CPO收发一体芯片已在终端验证。2、据2026年12月8日公告，公司预计2026年度净利润6.32亿元至7.72亿元，同比增长260.00%至340.00%。3、据2026年10月14日招股说明书，公司主营硅光集成芯片研发设计销售，2025年全球市占率约13%，系全球最主要的独立第三方硅光集成芯片设计公司之一。（免责声明：本内容由AI技术搜集公开信息总结生成，仅供参考，不构成投资建议，以上市公司公告为准）",
+          "content": "硅光芯片+CPO+业绩预增\n行业原因：\n据国家统计局数据，前11个月计算机、通信和其他电子设备制造业利润同比增长1.0倍，光纤制造、光缆制造利润分别增长6.6倍和1.7倍，算力建设拉动光纤需求。\n公司原因：\n1、据2026年12月22日招股说明书，公司推出NPO/CPO收发一体芯片已实现收入，1.6T NPO/CPO收发一体芯片已实现销售，3.2T/6.4T NPO/CPO收发一体芯片已在终端验证。\n2、据2026年12月8日公告，公司预计2026年度净利润6.32亿元至7.72亿元，同比增长260.00%至340.00%。\n3、据2026年10月14日招股说明书，公司主营硅光集成芯片研发设计销售，2025年全球市占率约13%，系全球最主要的独立第三方硅光集成芯片设计公司之一。\n\n（免责声明：本内容由AI技术搜集公开信息总结生成，仅供参考，不构成投资建议，以上市公司公告为准）",
+          "catename": "异动解读",
+          "date": "2026-12-28",
+          "stime": "1798424402",
+          "url": "https://flow.10jqka.com.cn/app/anomaly_analysis/?marketId=17&thsHqCode=688815&date=2026-12-28",
+          "id": "87893029"
+        }
+      ],
+      "settings": {
+        "setting": "true",
+        "setting_url": "https://eq.10jqka.com.cn/thsEventSet/index.html"
+      },
+      "raw_count": 3
+    }
+  }
+}

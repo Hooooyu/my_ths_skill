@@ -1,0 +1,300 @@
+---
+name: ths-fuyao
+version: 0.0.4
+description: 同花顺金融数据综合技能，首次使用需配置同花顺 API Key。结合官方开放 API 与扶摇增强接口，提供集合竞价分析、早盘/午后关键节点点评、午盘/尾盘收盘点评、每 5 分钟盘中简报，以及主力资金、特大单、DDX/DDY、获利盘、平均成本、集中度、重要事件、负面资讯、问财自然语言选股、个股速递事件、涨停强度、连板梯队、沪深港通、交易日历等数据查询。触发词：同花顺数据、集合竞价分析、盘中简报、市场点评、主力资金、超大单、特大单、DDX、DDY、筹码分布、获利盘、平均成本、集中度、问财选股、筹码低位密集、同花顺速递、新增概念、涨停强度、连板梯队、沪深港通、ths-fuyao。
+---
+
+# 同花顺金融数据综合技能（ths-fuyao）v0.0.4
+
+本技能只使用同花顺数据源：
+
+- **官方开放 API**：使用同花顺 API Key（`X-api-key`），用于指数行情、涨停统计、热榜、涨停池、集合竞价等。
+- **扶摇增强接口**：补充官方 API 没有直接开放的字段，如部分资金/筹码/事件字段、问财选股、速递事件、涨停强度、连板梯队、沪深港通等。
+
+脚本：
+
+- `scripts/market_presets.py`：首次安装配置 API Key + 预设分析功能（集合竞价、关键节点点评、5分钟简报）。
+- `scripts/ths_fuyao.py`：扶摇增强数据查询、字段搜索、问财选股、速递事件、扶摇业务 GET、MCP。
+
+均为 Python 标准库实现，直接运行即可。
+
+## 零、首次安装：必须先配置同花顺 API Key
+
+**第一次使用本技能时，必须先向用户索要同花顺 API Key，并执行：**
+
+```bash
+cd <skill_dir>
+python scripts/market_presets.py setup --api-key <用户提供的同花顺 API Key>
+```
+
+脚本会调用官方接口校验 Key 并保存到 `~/.ths-fuyao/config.json`（也可用环境变量 `THS_API_KEY`）。之后所有预设功能直接运行，无需重复输入。
+
+检查配置状态：
+
+```bash
+python scripts/market_presets.py status
+```
+
+若未配置 Key，`auction`、`market`、`run-slot`、`monitor` 会提示先运行 `setup`。API Key 在 `https://fuyao.aicubes.cn/admin/` 管理。
+
+## 一、快速开始
+
+```bash
+cd <skill_dir>
+
+# 个股：主力资金流向 + 特大单净额 + 收盘获利 + 平均成本
+python scripts/ths_fuyao.py --compact table \
+  --ids wc_e18a57bee52135c5bc93ec777fee6940,wc_8278f1fc4a56377fbaebcd672ae017f2,wc_ae213a38ee743df29b9f3738362dcd0f,wc_82778e6e81ca3858be6d2af4c1e5eaf3 \
+  --codes 600519,000001
+
+# 全市场排序：沪市按主力资金流向降序 Top 20
+python scripts/ths_fuyao.py --compact table \
+  --ids wc_e18a57bee52135c5bc93ec777fee6940,wc_4bd8928f9a313aca94d262dfb7be9b79 \
+  --markets 17 --sort wc_e18a57bee52135c5bc93ec777fee6940 --size 20
+
+# 问财自然语言选股
+python scripts/ths_fuyao.py --compact wencai "筹码低位密集" --num 20
+
+# 个股速递事件（业绩、新增概念、异动解读）
+python scripts/ths_fuyao.py --compact events 688815
+```
+
+`--compact` 输出单行 JSON，放在子命令前。退出码 0 成功、1 参数/业务错误、2 HTTP 错误。
+
+## 预设功能（market_presets.py）
+
+以下预设均使用已配置的同花顺 API Key；官方 API 未直接提供的指标由扶摇增强接口补充。
+
+### 1. 集合竞价分析
+
+```bash
+python scripts/market_presets.py auction
+python scripts/market_presets.py auction --date 2026-12-28
+```
+
+输出：
+
+- 指数竞价方向
+- 短线风向标：数量、平均竞价涨幅、上涨占比、领涨个股与标签
+- 竞价机会：机会条数、个股、异动类型、竞价涨幅、竞价金额、评级
+- 风向标竞价快照：竞价价、竞价额、未匹配量、量比
+- 规则化评价：偏强 / 中性分化 / 偏弱
+
+可用 `--json` 输出结构化结果。
+
+### 2. 关键节点点评与每 5 分钟盘中简报
+
+```bash
+# 自动判断当前时点该发什么（推荐给调度器）
+python scripts/market_presets.py run-slot
+python scripts/market_presets.py run-slot --at "2026-12-28 10:30" --json
+
+# 手动立即生成
+python scripts/market_presets.py market --kind key
+python scripts/market_presets.py market --kind five
+```
+
+`run-slot --json` 返回字段：
+
+- `should_send`：当前是否应发送
+- `slot.type`：`key`（关键节点点评）或 `five_min`（5分钟简报）
+- `slot.label`：节点名称
+- `slot.suppressed_five_min`：`true` 表示该时点同时是 5 分钟节点，但已按规则只发关键节点点评
+- `data`：本次汇总数据（指数、市场广度、涨停统计、热榜、连板高标等）
+- `report`：可直接发送的 Markdown 文本
+
+### 3. 时间表（b 与 c 的互斥规则）
+
+| 类型 | 时间（Asia/Shanghai） | 输出 |
+|---|---|---|
+| 关键节点 b | 09:45 开盘后15分钟、10:00 开盘后30分钟、10:30 开盘后1小时、11:00 开盘后90分钟、11:30 午盘收盘 | 关键节点点评，不再发5分钟简报 |
+| 关键节点 b | 13:15 午后开盘15分钟、13:30 午后开盘30分钟、14:00 午后开盘1小时、14:30 午后开盘90分钟、15:00 尾盘收盘 | 关键节点点评，不再发5分钟简报 |
+| 5分钟节点 c | 09:30–11:30、13:00–15:00 内每5分钟（与 b 重合的时点除外） | 盘中5分钟简报 |
+
+- 非交易日、非上述时点：`should_send=false`，不发送。
+- 优先判断 b，再判断 c，保证重合时只发 b。
+- 查看完整时间表：`python scripts/market_presets.py schedule`。
+
+### 4. 调度与常驻监控
+
+推荐由宿主调度器在每个交易日 09:30–11:30、13:00–15:00 每 5 分钟调用一次：
+
+```bash
+python scripts/market_presets.py run-slot --json
+```
+
+仅当返回的 `should_send=true` 时，把 `report` 发送给用户。
+
+也可在本机常驻运行：
+
+```bash
+python scripts/market_presets.py monitor --once
+python scripts/market_presets.py monitor --loop
+```
+
+`monitor --loop` 会自动等到下一个 5 分钟边界并输出；每次报告同时追加到 `~/.ths-fuyao/reports/YYYY-MM-DD/briefings.md`。
+
+### 5. 关键节点点评 vs 5分钟简报的内容差异
+
+| 项目 | 关键节点点评（b） | 5分钟简报（c） |
+|---|---|---|
+| 主要指数（上证/深成/创业板/科创50/沪深300/中证500/中证1000） | 有 | 有 |
+| 上涨/下跌/平盘家数 | 有 | 有 |
+| 涨停/跌停家数、封板率、炸板数 | 有 | 有 |
+| 涨幅>5% / 跌幅>5% 家数 | 有 | 无 |
+| 热榜前列 | 有 | 无 |
+| 连板高标与涨停原因 | 有 | 无 |
+| 市场评价 | 详细 | 简短跟踪 |
+
+## 二、子命令一览
+
+| 命令 | 功能 |
+|---|---|
+| `search <关键词>` | 搜索字段目录，返回 `data_id`、字段名、单位、时间戳 |
+| `table --ids ... --codes ...` | 按 `data_id` 批量取个股数据 |
+| `table --ids ... --markets 17 --sort ... --size N` | 对指定市场排序、分页选股 |
+| `wencai "<自然语言>" --num N` | 问财自然语言选股 |
+| `events <代码>` | 个股速递事件时间线 |
+| `get <endpoint> --param k=v` | 涨停强度、连板梯队、个股亮点、交易日历、涨跌停分布、沪深港通、并购重组等 |
+| `specific --ids ... --codes ...` | 横截面快照指标（需要 `THS_COOKIE`） |
+| `interval --ids ... --codes ... --time-type ...` | 历史序列/分时（需要 `THS_COOKIE`） |
+| `catalog` | 查看能力目录与字段索引 |
+| `mcp` / `mcp-http` | 可选：以 MCP 服务方式暴露工具 |
+
+## 三、常用命令详解
+
+### 1. `search`：找 `data_id`
+
+```bash
+python scripts/ths_fuyao.py --compact search 主力资金
+python scripts/ths_fuyao.py --compact search 获利盘
+python scripts/ths_fuyao.py --compact search 负面资讯
+```
+
+### 2. `table`：dataquery 取数/排序/分页
+
+```bash
+# 个股
+python scripts/ths_fuyao.py --compact table \
+  --ids wc_e18a57bee52135c5bc93ec777fee6940,wc_8278f1fc4a56377fbaebcd672ae017f2,wc_0cf8f7dd11a232cdbdee053abaa4ef01,wc_9b27abb03fe732e986955c94c1e6f2c1,wc_6becc9774e3837ea9ca2c40f98bbb65d,wc_ae213a38ee743df29b9f3738362dcd0f,wc_82778e6e81ca3858be6d2af4c1e5eaf3,wc_6cb257ba83a53d66b9829d93a8bf4d06,wc_2103c90716f6332abb88f9add3f9a581,wc_bfe45be63f613ba3957fa9aa45954428 \
+  --codes 600519.SH,000001.SZ
+
+# 全市场排序
+python scripts/ths_fuyao.py --compact table \
+  --ids wc_e18a57bee52135c5bc93ec777fee6940,wc_4bd8928f9a313aca94d262dfb7be9b79 \
+  --markets 17,33,151 --sort wc_e18a57bee52135c5bc93ec777fee6940 --size 20
+```
+
+- `--codes` 支持 `600519` / `600519.SH` / `17:600519`。
+- `--markets`：`17` 沪市（含科创板 688/689）、`33` 深市、`151` 北交所、`16` 上证指数、`32` 深证指数、`48` 同花顺指数。
+- `--sort <data_id>`、`--asc`、`--begin`、`--size` 可选；`total` 为命中总数，`records` 为当前页。
+- `meta[]` 给出每个字段的 `status/unit/timestamp`；`status=invalid` 时值为 `null`，不要用 0 替代。
+
+### 3. 核心 `data_id`
+
+| 分组 | 名称 | data_id |
+|---|---|---|
+| 资金 | 主力资金流向 | `wc_e18a57bee52135c5bc93ec777fee6940` |
+| 资金 | 主力资金流向（变体） | `wc_aa276da227203a6a8397fac42695a959` |
+| 资金 | 特大单净额 | `wc_8278f1fc4a56377fbaebcd672ae017f2` |
+| 资金 | 资金流向 | `wc_9595b076dbc23e7fb9fea67a5c7338ae` |
+| 资金 | 资金流向（变体） | `wc_7c92f99fd28438ad823d8a3ace422cb9`、`wc_3061c3b0a7d73071b954d45455404c1f` |
+| 资金 | dde大单净量 | `wc_0cf8f7dd11a232cdbdee053abaa4ef01` |
+| 资金 | 大单动向(ddx值) | `wc_9b27abb03fe732e986955c94c1e6f2c1` |
+| 资金 | 涨跌动因(ddy值) | `wc_6becc9774e3837ea9ca2c40f98bbb65d` |
+| 资金 | 陆股通净买入额 | `wc_45800993f428386f896eadb0f07d90a4` |
+| 资金 | 被动买入比 | `wc_7b8545125f59353c834a9087d6a77a10` |
+| 筹码 | 收盘获利 | `wc_ae213a38ee743df29b9f3738362dcd0f` |
+| 筹码 | 获利盘 | `wc_f534c07579e536c3a3e325d6f647ab26` |
+| 筹码 | 平均成本 | `wc_82778e6e81ca3858be6d2af4c1e5eaf3` |
+| 筹码 | 集中度90 | `wc_6cb257ba83a53d66b9829d93a8bf4d06` |
+| 筹码 | 集中度70 | `wc_438c462e998a36e198323e5608812945` |
+| 筹码 | 筹码锁定 | `wc_26a6c5968dad3494aa183ff21d820f3a`、`wc_8b72b5b90ecb3a939bcc82b3139e32f0` |
+| 筹码 | 技术形态 | `wc_32d7d6a821883870832830e19d32edeb` |
+| 事件 | 重要事件名称 | `wc_2103c90716f6332abb88f9add3f9a581` |
+| 事件 | 负面资讯标题 | `wc_bfe45be63f613ba3957fa9aa45954428` |
+| 事件 | 负面资讯时间 | `wc_104b018db4a9348d916c0ebc70918d13` |
+| 事件 | 负面资讯风险类别 | `wc_4262dc7edc0d3b91aaaaf7e876661a67` |
+| 事件 | 负面资讯来源 | `wc_1fac1b8f58f03bd885c72da789d2e003` |
+| 事件 | 负面资讯重要性 | `wc_ec36e367a0f330518dd39f05a6209ac6` |
+| 事件 | 负面资讯链接 | `wc_d4c24a39a0e23e50ad430293f47b086d` |
+| 基金/ETF | 基金@基金份额 | `wc_45d84da5ba9032e8a36d2826543e0214` |
+| 基金/ETF | 基金@基金份额变化 | `wc_a0c7cc3f64713810a038e960e4d9ad95` |
+| 基金/ETF | 基金@基金份额环比增长 | `wc_49c816ec82143e60bf38210888ecb90a`、`wc_2833f966594736f2a479dc373e7bf1a0` |
+| 基金/ETF | 基金@单季度申购赎回净额 | `wc_d449c86376c338ca885702225ea087dc` |
+| 概念 | 所属概念 | `wc_9043fcc0557934e0ba7381290ecf85ba` |
+| 概念 | 指数@同花顺概念指数 | `wc_8150eae6b7cd34a89846479c1795ef44` |
+| 概念 | 概念解析 | `wc_d2a2e8bf2a2938a88864b04deeda8222` |
+| 概念 | 涨停原因类别 | `wc_cf8e5c5943a63e6fb855bc939a143fbe` |
+
+完整字段见 `references/fields_curated.csv`、`references/fields_discovered.csv`；接口说明见 `references/api_resources.json`。
+
+### 4. `wencai`：问财自然语言选股
+
+```bash
+python scripts/ths_fuyao.py --compact wencai "筹码低位密集" --num 20
+python scripts/ths_fuyao.py --compact wencai "获利盘大于90%" --num 20
+python scripts/ths_fuyao.py --compact wencai "主力资金净流入大于1亿的股票" --num 20
+python scripts/ths_fuyao.py --compact wencai "涨停原因类别包含AI" --num 20
+```
+
+- 返回 `records[{market,code,thscode}]` 与 `chunks_info[]`。
+- `total` 只是本次返回条数，真实命中数看 `chunks_info` 括号内数字。
+- 问财可能改写条件（例如“筹码双峰”被解释为“集中度90”排序），要以 `chunks_info` 为准并如实说明口径。
+
+### 5. `events`：个股速递事件
+
+```bash
+python scripts/ths_fuyao.py --compact events 600519
+python scripts/ths_fuyao.py --compact events 688815
+```
+
+返回 `events[{catename,title,content,date,stime,url}]`；可取得业绩预披露、新上市、新增概念、异动解读等。
+
+### 6. `get`：扶摇业务 GET
+
+```bash
+python scripts/ths_fuyao.py --compact get limit_strength --param date=20261225 --param "filter=HS,GEM2STAR"
+python scripts/ths_fuyao.py --compact get change_table --param strategy=connect_limit_pool --param "filter=HS,GEM2STAR" --param date=20261225 --param field=continue_num,199121 --param orderField=continue_num --param orderType=1
+python scripts/ths_fuyao.py --compact get short_term_highlights --param market=17 --param code=600519 --param indexCode=600519.SH
+python scripts/ths_fuyao.py --compact get single_stock_analysis --param indexCode=600519.SH --param startTime=20261225 --param endTime=20261225
+python scripts/ths_fuyao.py --compact get tradedate --param start_date=20261201 --param end_date=20261231
+python scripts/ths_fuyao.py --compact get uplimit_distribution --param date=20261225
+python scripts/ths_fuyao.py --compact get hsgt_time_share_minute --param type=north
+python scripts/ths_fuyao.py --compact get hsgt_fund_flow_history --param type=south --param page_index=1 --param page_size=5
+python scripts/ths_fuyao.py --compact get f10_mergers_acquisitions --param limit=10
+```
+
+`get` endpoint：`tradedate`、`limit_strength`、`change_table`、`short_term_highlights`、`single_stock_analysis`、`uplimit_distribution`、`uplimit_query_data`、`uplimit_interval_data`、`hsgt_time_share_minute`、`hsgt_fund_flow_history`、`f10_mergers_acquisitions`。
+
+### 7. `specific` / `interval`：需要 Cookie
+
+需要环境变量 `THS_COOKIE` 或 `--cookie`：
+
+```bash
+python scripts/ths_fuyao.py --compact specific --ids F10-ind_decription --codes 600519
+python scripts/ths_fuyao.py --compact interval --ids lgt_main_money --codes 48:883957 --time-type DAY_1 --offset -60 --source-id hevo-lgt
+```
+
+没有 Cookie 时返回 HTTP 401 `cookie sess_tk missing`：如实告知，不要反复重试。其余 `table`、`wencai`、`events`、`get` 命令不需要 Cookie。
+
+### 8. MCP 模式（可选）
+
+- 本地 stdio：`python scripts/ths_fuyao.py mcp`
+- 云端远程 MCP：`python scripts/ths_fuyao.py mcp-http --host 127.0.0.1 --port 8765 --token <TOKEN>`，再用隧道暴露 `/mcp`。
+
+## 四、回答规范
+
+1. 带数据时间：同花顺字段用 `meta[].timestamp`；`events` 用每条事件 `date`。
+2. 金额换算为万元/亿元，保留 2 位小数；百分比保留 2 位小数。
+3. `meta[].status=invalid` 时值为 `null`，不要用 0 替代或编造。
+4. 问财结果引用 `chunks_info` 的真实口径；`total` 只是本次返回条数。
+5. 上游报错时如实说明，不反复高频重试。
+6. 预设点评与简报必须带数据时间；市场评价为规则化汇总（指数方向、涨跌家数、涨停结构、热榜/连板），不构成投资建议。
+
+## 五、依赖与网络
+
+- Python 3.9+，仅标准库。
+- 需能访问：`fuyao.aicubes.cn`（官方开放 API，需 `X-api-key`）、`apigate.10jqka.com.cn`、`dataq.10jqka.com.cn`、`dq.10jqka.com.cn`、`eq.10jqka.com.cn`。
+- 首次使用必须运行 `python scripts/market_presets.py setup --api-key <同花顺 API Key>`，或设置环境变量 `THS_API_KEY`。
+- 参考：`references/api_resources.json`、`references/fields_curated.csv`、`references/fields_discovered.csv`、`references/verified_samples.json`。
